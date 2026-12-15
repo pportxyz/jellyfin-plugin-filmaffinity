@@ -18,7 +18,7 @@ public class PluginServiceRegistrator : IPluginServiceRegistrator
         {
             client.Timeout = TimeSpan.FromSeconds(60);
             client.DefaultRequestHeaders.UserAgent.ParseAdd(
-                "Jellyfin.Plugin.FilmAffinity/1.0 (https://github.com/pportxyz/jellyfin-plugin-filmaffinity)");
+                "Jellyfin.Plugin.FilmAffinity/1.0 (https://codeberg.org/pport/jellyfin-plugin-filmaffinity)");
         });
 
         serviceCollection.AddHttpClient(FilmAffinityScoreClient.HttpClientName);

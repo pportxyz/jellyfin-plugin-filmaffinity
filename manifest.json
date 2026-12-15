@@ -4,15 +4,23 @@
     "name": "FilmAffinity Ratings",
     "description": "Fetches FilmAffinity scores for movies and TV series using Wikidata (P480) ID resolution and a configurable external score endpoint (JSON API or FilmAffinity HTML proxy/mirror), writing scores to Jellyfin's native CommunityRating (and optionally CriticRating) and registering clickable FilmAffinity external links.",
     "overview": "Display FilmAffinity ratings on movies and TV shows in Jellyfin.",
-    "owner": "pportxyz",
+    "owner": "pport",
     "category": "Metadata",
-    "imageUrl": "https://raw.githubusercontent.com/pportxyz/jellyfin-plugin-filmaffinity/main/assets/logo.png",
+    "imageUrl": "https://codeberg.org/pport/jellyfin-plugin-filmaffinity/raw/branch/main/assets/logo.png",
     "versions": [
+      {
+        "version": "1.2.1.0",
+        "changelog": "Release v1.2.1",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://codeberg.org/pport/jellyfin-plugin-filmaffinity/releases/download/v1.2.1/jellyfin-plugin-filmaffinity_1.2.1.0.zip",
+        "checksum": "138712446b5add735335898cf039b1ee",
+        "timestamp": "2026-11-25T20:27:12Z"
+      },
       {
         "version": "1.2.0.0",
         "changelog": "Release v1.2.0",
         "targetAbi": "12.0.0.0",
-        "sourceUrl": "https://github.com/pportxyz/jellyfin-plugin-filmaffinity/releases/download/v1.2.0/jellyfin-plugin-filmaffinity_1.2.0.0.zip",
+        "sourceUrl": "https://codeberg.org/pport/jellyfin-plugin-filmaffinity/releases/download/v1.2.0/jellyfin-plugin-filmaffinity_1.2.0.0.zip",
         "checksum": "0afd1e3783913eadebd61817b75d9fa2",
         "timestamp": "2026-11-24T21:29:27Z"
       },
@@ -20,7 +28,7 @@
         "version": "1.1.1.0",
         "changelog": "Release v1.1.1",
         "targetAbi": "12.0.0.0",
-        "sourceUrl": "https://github.com/pportxyz/jellyfin-plugin-filmaffinity/releases/download/v1.1.1/jellyfin-plugin-filmaffinity_1.1.1.0.zip",
+        "sourceUrl": "https://codeberg.org/pport/jellyfin-plugin-filmaffinity/releases/download/v1.1.1/jellyfin-plugin-filmaffinity_1.1.1.0.zip",
         "checksum": "88b8a2ccf4ee16cdcf4f6833fbeafb9d",
         "timestamp": "2026-11-22T22:07:00Z"
       },
@@ -28,7 +36,7 @@
         "version": "1.1.0.0",
         "changelog": "Release v1.1.0",
         "targetAbi": "12.0.0.0",
-        "sourceUrl": "https://github.com/pportxyz/jellyfin-plugin-filmaffinity/releases/download/v1.1.0/jellyfin-plugin-filmaffinity_1.1.0.0.zip",
+        "sourceUrl": "https://codeberg.org/pport/jellyfin-plugin-filmaffinity/releases/download/v1.1.0/jellyfin-plugin-filmaffinity_1.1.0.0.zip",
         "checksum": "476db03d3359e4cb961c852bc27cdaec",
         "timestamp": "2026-11-22T21:07:26Z"
       },
@@ -36,7 +44,7 @@
         "version": "1.0.6.0",
         "changelog": "Release v1.0.6",
         "targetAbi": "12.0.0.0",
-        "sourceUrl": "https://github.com/pportxyz/jellyfin-plugin-filmaffinity/releases/download/v1.0.6/jellyfin-plugin-filmaffinity_1.0.6.0.zip",
+        "sourceUrl": "https://codeberg.org/pport/jellyfin-plugin-filmaffinity/releases/download/v1.0.6/jellyfin-plugin-filmaffinity_1.0.6.0.zip",
         "checksum": "3dc472e4167750474d65522de2c9c689",
         "timestamp": "2026-11-22T19:43:04Z"
       },
@@ -44,7 +52,7 @@
         "version": "1.0.5.0",
         "changelog": "Release v1.0.5",
         "targetAbi": "12.0.0.0",
-        "sourceUrl": "https://github.com/pportxyz/jellyfin-plugin-filmaffinity/releases/download/v1.0.5/jellyfin-plugin-filmaffinity_1.0.5.0.zip",
+        "sourceUrl": "https://codeberg.org/pport/jellyfin-plugin-filmaffinity/releases/download/v1.0.5/jellyfin-plugin-filmaffinity_1.0.5.0.zip",
         "checksum": "cedc502a0aa6f2dfbae12851a086c88c",
         "timestamp": "2026-11-22T17:33:03Z"
       },
@@ -52,7 +60,7 @@
         "version": "1.0.4.0",
         "changelog": "Release v1.0.4",
         "targetAbi": "12.0.0.0",
-        "sourceUrl": "https://github.com/pportxyz/jellyfin-plugin-filmaffinity/releases/download/v1.0.4/jellyfin-plugin-filmaffinity_1.0.4.0.zip",
+        "sourceUrl": "https://codeberg.org/pport/jellyfin-plugin-filmaffinity/releases/download/v1.0.4/jellyfin-plugin-filmaffinity_1.0.4.0.zip",
         "checksum": "3a557ba472dd829e9d4e889e2b960f00",
         "timestamp": "2026-11-20T20:42:58Z"
       },
@@ -60,7 +68,7 @@
         "version": "1.0.3.0",
         "changelog": "Release v1.0.3",
         "targetAbi": "12.0.0.0",
-        "sourceUrl": "https://github.com/pportxyz/jellyfin-plugin-filmaffinity/releases/download/v1.0.3/jellyfin-plugin-filmaffinity_1.0.3.0.zip",
+        "sourceUrl": "https://codeberg.org/pport/jellyfin-plugin-filmaffinity/releases/download/v1.0.3/jellyfin-plugin-filmaffinity_1.0.3.0.zip",
         "checksum": "2f43801b5c5c6082efd882f7b912ce90",
         "timestamp": "2026-11-20T19:50:12Z"
       },
@@ -68,7 +76,7 @@
         "version": "1.0.2.0",
         "changelog": "Release v1.0.2",
         "targetAbi": "12.0.0.0",
-        "sourceUrl": "https://github.com/pportxyz/jellyfin-plugin-filmaffinity/releases/download/v1.0.2/jellyfin-plugin-filmaffinity_1.0.2.0.zip",
+        "sourceUrl": "https://codeberg.org/pport/jellyfin-plugin-filmaffinity/releases/download/v1.0.2/jellyfin-plugin-filmaffinity_1.0.2.0.zip",
         "checksum": "6410e37fcbf28ed32550543396d68e09",
         "timestamp": "2026-11-20T19:38:20Z"
       },
@@ -76,7 +84,7 @@
         "version": "1.0.1.0",
         "changelog": "Release v1.0.1",
         "targetAbi": "12.0.0.0",
-        "sourceUrl": "https://github.com/pportxyz/jellyfin-plugin-filmaffinity/releases/download/v1.0.1/jellyfin-plugin-filmaffinity_1.0.1.0.zip",
+        "sourceUrl": "https://codeberg.org/pport/jellyfin-plugin-filmaffinity/releases/download/v1.0.1/jellyfin-plugin-filmaffinity_1.0.1.0.zip",
         "checksum": "a3ae10057205b52b4b5ce286749cad6f",
         "timestamp": "2026-11-20T19:29:08Z"
       },
@@ -84,7 +92,7 @@
         "version": "1.0.0.0",
         "changelog": "Release v1.0.0",
         "targetAbi": "12.0.0.0",
-        "sourceUrl": "https://github.com/pportxyz/jellyfin-plugin-filmaffinity/releases/download/v1.0.0/jellyfin-plugin-filmaffinity_1.0.0.0.zip",
+        "sourceUrl": "https://codeberg.org/pport/jellyfin-plugin-filmaffinity/releases/download/v1.0.0/jellyfin-plugin-filmaffinity_1.0.0.0.zip",
         "checksum": "6ddb230114d0709db92634e9edd83f56",
         "timestamp": "2026-11-20T19:10:59Z"
       }

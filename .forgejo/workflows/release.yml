@@ -5,22 +5,20 @@ on:
     tags:
       - 'v*'
 
-permissions:
-  contents: write
-
 jobs:
   release:
-    runs-on: ubuntu-latest
+    runs-on: codeberg-small
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
       - name: Setup .NET 10
-        uses: actions/setup-dotnet@v5
-        with:
-          dotnet-version: '10.0.x'
+        run: |
+          curl -sSL https://dot.net/v1/dotnet-install.sh -o /tmp/dotnet-install.sh
+          bash /tmp/dotnet-install.sh --channel 10.0 --install-dir "$HOME/.dotnet"
+          echo "$HOME/.dotnet" >> "$GITHUB_PATH"
 
       - name: Determine Version
         id: version
@@ -57,13 +55,38 @@ jobs:
           echo "checksum=${CHECKSUM}" >> "$GITHUB_OUTPUT"
           echo "timestamp=${TIMESTAMP}" >> "$GITHUB_OUTPUT"
 
-      - name: Create GitHub Release
-        uses: softprops/action-gh-release@v3
-        with:
-          tag_name: ${{ steps.version.outputs.tag }}
-          name: "FilmAffinity Ratings ${{ steps.version.outputs.tag }}"
-          generate_release_notes: true
-          files: dist/${{ steps.package.outputs.zip_name }}
+      - name: Create Codeberg Release & Upload Asset
+        env:
+          FORGEJO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          API_URL: ${{ github.api_url }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ steps.version.outputs.tag }}
+          ZIP_NAME: ${{ steps.package.outputs.zip_name }}
+        run: |
+          RELEASE_PAYLOAD=$(python3 -c '
+          import json, os
+          print(json.dumps({
+              "tag_name": os.environ["TAG"],
+              "name": f"FilmAffinity Ratings {os.environ[\"TAG\"]}",
+              "body": f"Release {os.environ[\"TAG\"]}",
+              "draft": False,
+              "prerelease": False,
+          }))
+          ')
+          RELEASE_ID=$(curl -fsSL \
+            -X POST \
+            -H "Authorization: token ${FORGEJO_TOKEN}" \
+            -H "Content-Type: application/json" \
+            -d "${RELEASE_PAYLOAD}" \
+            "${API_URL}/repos/${REPO}/releases" \
+            | python3 -c 'import json, sys; print(json.load(sys.stdin)["id"])')
+
+          curl -fsSL \
+            -X POST \
+            -H "Authorization: token ${FORGEJO_TOKEN}" \
+            -F "attachment=@dist/${ZIP_NAME}" \
+            "${API_URL}/repos/${REPO}/releases/${RELEASE_ID}/assets?name=${ZIP_NAME}" \
+            > /dev/null
 
       - name: Update manifest.json on main
         env:
@@ -73,6 +96,7 @@ jobs:
           CHECKSUM: ${{ steps.package.outputs.checksum }}
           TIMESTAMP: ${{ steps.package.outputs.timestamp }}
           REPO: ${{ github.repository }}
+          SERVER_URL: ${{ github.server_url }}
         run: |
           git checkout main
           python3 - <<'PY'
@@ -85,7 +109,7 @@ jobs:
               "version": os.environ["VERSION"],
               "changelog": f"Release {os.environ['TAG']}",
               "targetAbi": "12.0.0.0",
-              "sourceUrl": f"https://github.com/{os.environ['REPO']}/releases/download/{os.environ['TAG']}/{os.environ['ZIP_NAME']}",
+              "sourceUrl": f"{os.environ['SERVER_URL']}/{os.environ['REPO']}/releases/download/{os.environ['TAG']}/{os.environ['ZIP_NAME']}",
               "checksum": os.environ["CHECKSUM"],
               "timestamp": os.environ["TIMESTAMP"],
           }
@@ -98,8 +122,8 @@ jobs:
               json.dump(manifest, f, indent=2)
               f.write("\n")
           PY
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git config user.name "forgejo-actions[bot]"
+          git config user.email "forgejo-actions[bot]@noreply.codeberg.org"
           git add manifest.json
           git commit -m "chore(release): update manifest.json for ${TAG}"
           git push origin main

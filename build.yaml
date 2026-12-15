@@ -11,8 +11,8 @@ description: >
   writing scores to Jellyfin's native CommunityRating (and optionally CriticRating) and
   registering clickable FilmAffinity external links.
 category: "Metadata"
-owner: "pportxyz"
-imageUrl: "https://raw.githubusercontent.com/pportxyz/jellyfin-plugin-filmaffinity/main/assets/logo.png"
+owner: "pport"
+imageUrl: "https://codeberg.org/pport/jellyfin-plugin-filmaffinity/raw/branch/main/assets/logo.png"
 artifacts:
 - "Jellyfin.Plugin.FilmAffinity.dll"
 changelog: >
