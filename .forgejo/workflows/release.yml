@@ -59,6 +59,15 @@ jobs:
           echo "checksum=${CHECKSUM}" >> "$GITHUB_OUTPUT"
           echo "timestamp=${TIMESTAMP}" >> "$GITHUB_OUTPUT"
 
+      - name: Generate Changelog
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          python3 .forgejo/scripts/generate_changelog.py \
+            --tag "${TAG}" \
+            --output /tmp/release-changelog.md
+          cat /tmp/release-changelog.md
+
       - name: Create Codeberg Release & Upload Asset
         env:
           FORGEJO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -69,11 +78,13 @@ jobs:
         run: |
           RELEASE_PAYLOAD=$(python3 -c '
           import json, os
+          from pathlib import Path
           tag = os.environ["TAG"]
+          changelog = Path("/tmp/release-changelog.md").read_text(encoding="utf-8").strip()
           print(json.dumps({
               "tag_name": tag,
               "name": f"FilmAffinity Ratings {tag}",
-              "body": f"Release {tag}",
+              "body": changelog or f"Release {tag}",
               "draft": False,
               "prerelease": False,
           }))
@@ -109,13 +120,16 @@ jobs:
           git checkout -B "${BRANCH}" origin/main
           python3 - <<'PY'
           import json, os
+          from pathlib import Path
 
           with open("manifest.json", "r", encoding="utf-8") as f:
               manifest = json.load(f)
 
+          changelog = Path("/tmp/release-changelog.md").read_text(encoding="utf-8").strip()
+
           entry = {
               "version": os.environ["VERSION"],
-              "changelog": f"Release {os.environ['TAG']}",
+              "changelog": changelog or f"Release {os.environ['TAG']}",
               "targetAbi": "12.0.0.0",
               "sourceUrl": f"{os.environ['SERVER_URL']}/{os.environ['REPO']}/releases/download/{os.environ['TAG']}/{os.environ['ZIP_NAME']}",
               "checksum": os.environ["CHECKSUM"],
@@ -138,12 +152,17 @@ jobs:
 
           PR_PAYLOAD=$(BRANCH="${BRANCH}" python3 -c '
           import json, os
+          from pathlib import Path
           tag = os.environ["TAG"]
+          changelog = Path("/tmp/release-changelog.md").read_text(encoding="utf-8").strip()
+          body = f"Automated `manifest.json` update for release `{tag}`."
+          if changelog:
+              body = f"{body}\n\n{changelog}"
           print(json.dumps({
               "title": f"chore(release): update manifest.json for {tag}",
               "head": os.environ["BRANCH"],
               "base": "main",
-              "body": f"Automated `manifest.json` update for release `{tag}`.",
+              "body": body,
           }))
           ')
           HTTP_CODE=$(curl -sS -o /tmp/pr_resp.json -w "%{http_code}" \

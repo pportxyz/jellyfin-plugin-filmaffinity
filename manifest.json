@@ -10,7 +10,7 @@
     "versions": [
       {
         "version": "1.2.2.0",
-        "changelog": "Release v1.2.2",
+        "changelog": "### Maintenance\n- **ci:** Use self-hosted docker runner for workflows (#1)\n- Migrate docs, manifest, CI workflow, and agent guidelines to Codeberg",
         "targetAbi": "12.0.0.0",
         "sourceUrl": "https://codeberg.org/pport/jellyfin-plugin-filmaffinity/releases/download/v1.2.2/jellyfin-plugin-filmaffinity_1.2.2.0.zip",
         "checksum": "b2182d2376e6b739eff5ce384c1a392a",
@@ -18,7 +18,7 @@
       },
       {
         "version": "1.2.1.0",
-        "changelog": "Release v1.2.1",
+        "changelog": "### Bug Fixes\n- Avoid false-positive Cloudflare block detection on HTTP 200 FilmAffinity search pages",
         "targetAbi": "12.0.0.0",
         "sourceUrl": "https://codeberg.org/pport/jellyfin-plugin-filmaffinity/releases/download/v1.2.1/jellyfin-plugin-filmaffinity_1.2.1.0.zip",
         "checksum": "138712446b5add735335898cf039b1ee",
@@ -26,7 +26,7 @@
       },
       {
         "version": "1.2.0.0",
-        "changelog": "Release v1.2.0",
+        "changelog": "### Features\n- Add FilmAffinity title search fallback and improve sync error handling",
         "targetAbi": "12.0.0.0",
         "sourceUrl": "https://codeberg.org/pport/jellyfin-plugin-filmaffinity/releases/download/v1.2.0/jellyfin-plugin-filmaffinity_1.2.0.0.zip",
         "checksum": "0afd1e3783913eadebd61817b75d9fa2",
@@ -34,7 +34,7 @@
       },
       {
         "version": "1.1.1.0",
-        "changelog": "Release v1.1.1",
+        "changelog": "### Features\n- Add plugin banner image and configure manifest imageUrl",
         "targetAbi": "12.0.0.0",
         "sourceUrl": "https://codeberg.org/pport/jellyfin-plugin-filmaffinity/releases/download/v1.1.1/jellyfin-plugin-filmaffinity_1.1.1.0.zip",
         "checksum": "88b8a2ccf4ee16cdcf4f6833fbeafb9d",
@@ -42,7 +42,7 @@
       },
       {
         "version": "1.1.0.0",
-        "changelog": "Release v1.1.0",
+        "changelog": "### Features\n- Add SmartRefresh tiered rating updates with persistent state and per-run cap\n\n### Maintenance\n- **ci:** Upgrade GitHub Actions to Node 24 versions",
         "targetAbi": "12.0.0.0",
         "sourceUrl": "https://codeberg.org/pport/jellyfin-plugin-filmaffinity/releases/download/v1.1.0/jellyfin-plugin-filmaffinity_1.1.0.0.zip",
         "checksum": "476db03d3359e4cb961c852bc27cdaec",
@@ -50,7 +50,7 @@
       },
       {
         "version": "1.0.6.0",
-        "changelog": "Release v1.0.6",
+        "changelog": "### Features\n- Add configurable HTTP 429 cooldown and stop after 2 failed retries",
         "targetAbi": "12.0.0.0",
         "sourceUrl": "https://codeberg.org/pport/jellyfin-plugin-filmaffinity/releases/download/v1.0.6/jellyfin-plugin-filmaffinity_1.0.6.0.zip",
         "checksum": "3dc472e4167750474d65522de2c9c689",
@@ -58,7 +58,7 @@
       },
       {
         "version": "1.0.5.0",
-        "changelog": "Release v1.0.5",
+        "changelog": "### Bug Fixes\n- Use VALUES SPARQL query, cap Wikidata concurrency, and raise timeout to 60s",
         "targetAbi": "12.0.0.0",
         "sourceUrl": "https://codeberg.org/pport/jellyfin-plugin-filmaffinity/releases/download/v1.0.5/jellyfin-plugin-filmaffinity_1.0.5.0.zip",
         "checksum": "cedc502a0aa6f2dfbae12851a086c88c",
@@ -66,7 +66,7 @@
       },
       {
         "version": "1.0.4.0",
-        "changelog": "Release v1.0.4",
+        "changelog": "### Bug Fixes\n- Harden Wikidata SPARQL resolver with throttle, retries, 30s timeout, and combined UNION query",
         "targetAbi": "12.0.0.0",
         "sourceUrl": "https://codeberg.org/pport/jellyfin-plugin-filmaffinity/releases/download/v1.0.4/jellyfin-plugin-filmaffinity_1.0.4.0.zip",
         "checksum": "3a557ba472dd829e9d4e889e2b960f00",
@@ -74,7 +74,7 @@
       },
       {
         "version": "1.0.3.0",
-        "changelog": "Release v1.0.3",
+        "changelog": "### Features\n- Add SyncMode setting (OnlyNewAndUnmatched / RefreshAll) and HTTP 429 circuit breaker",
         "targetAbi": "12.0.0.0",
         "sourceUrl": "https://codeberg.org/pport/jellyfin-plugin-filmaffinity/releases/download/v1.0.3/jellyfin-plugin-filmaffinity_1.0.3.0.zip",
         "checksum": "2f43801b5c5c6082efd882f7b912ce90",
@@ -82,7 +82,7 @@
       },
       {
         "version": "1.0.2.0",
-        "changelog": "Release v1.0.2",
+        "changelog": "### Bug Fixes\n- Filter sync task by enabled libraries and handle HTTP 429 rate-limit backoff",
         "targetAbi": "12.0.0.0",
         "sourceUrl": "https://codeberg.org/pport/jellyfin-plugin-filmaffinity/releases/download/v1.0.2/jellyfin-plugin-filmaffinity_1.0.2.0.zip",
         "checksum": "6410e37fcbf28ed32550543396d68e09",
@@ -90,7 +90,7 @@
       },
       {
         "version": "1.0.1.0",
-        "changelog": "Release v1.0.1",
+        "changelog": "### Bug Fixes\n- Parse HTTP 200 responses before Cloudflare block detection and log updated items",
         "targetAbi": "12.0.0.0",
         "sourceUrl": "https://codeberg.org/pport/jellyfin-plugin-filmaffinity/releases/download/v1.0.1/jellyfin-plugin-filmaffinity_1.0.1.0.zip",
         "checksum": "a3ae10057205b52b4b5ce286749cad6f",
@@ -98,7 +98,7 @@
       },
       {
         "version": "1.0.0.0",
-        "changelog": "Release v1.0.0",
+        "changelog": "### Features\n- Initial Jellyfin 12 FilmAffinity Ratings plugin",
         "targetAbi": "12.0.0.0",
         "sourceUrl": "https://codeberg.org/pport/jellyfin-plugin-filmaffinity/releases/download/v1.0.0/jellyfin-plugin-filmaffinity_1.0.0.0.zip",
         "checksum": "6ddb230114d0709db92634e9edd83f56",
