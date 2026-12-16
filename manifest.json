@@ -9,6 +9,14 @@
     "imageUrl": "https://codeberg.org/pport/jellyfin-plugin-filmaffinity/raw/branch/main/assets/logo.png",
     "versions": [
       {
+        "version": "1.2.2.0",
+        "changelog": "Release v1.2.2",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://codeberg.org/pport/jellyfin-plugin-filmaffinity/releases/download/v1.2.2/jellyfin-plugin-filmaffinity_1.2.2.0.zip",
+        "checksum": "b2182d2376e6b739eff5ce384c1a392a",
+        "timestamp": "2026-12-16T00:07:16Z"
+      },
+      {
         "version": "1.2.1.0",
         "changelog": "Release v1.2.1",
         "targetAbi": "12.0.0.0",
