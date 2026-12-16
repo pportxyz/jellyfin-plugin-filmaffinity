@@ -8,16 +8,15 @@ on:
 
 jobs:
   build-and-test:
-    runs-on: codeberg-small
+    runs-on: docker
+    container:
+      image: mcr.microsoft.com/dotnet/sdk:10.0
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup .NET 10
         run: |
-          curl -sSL https://dot.net/v1/dotnet-install.sh -o /tmp/dotnet-install.sh
-          bash /tmp/dotnet-install.sh --channel 10.0 --install-dir "$HOME/.dotnet"
-          echo "$HOME/.dotnet" >> "$GITHUB_PATH"
+          git clone --depth=1 "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}.git" .
+          git fetch --depth=1 origin "${GITHUB_SHA}"
+          git checkout --detach FETCH_HEAD
 
       - name: Restore
         run: dotnet restore Jellyfin.Plugin.FilmAffinity.slnx

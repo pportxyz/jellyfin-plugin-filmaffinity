@@ -62,14 +62,14 @@ Always run the full test suite before committing or tagging a release.
 
 ## Releasing
 
-- Workflow: `.forgejo/workflows/release.yml` (Codeberg / Forgejo Actions, `runs-on: codeberg-small`).
+- Workflow: `.forgejo/workflows/release.yml` (Codeberg / Forgejo Actions, `runs-on: docker`).
 - Trigger: Push a semver tag `vX.Y.Z` (e.g., `git tag v1.2.2 && git push origin v1.2.2`).
 - What CI does:
   1. Normalizes `vX.Y.Z` to 4-part assembly version `X.Y.Z.0`.
   2. Builds and runs `dotnet test` in `Release` configuration.
   3. Packages `Jellyfin.Plugin.FilmAffinity.dll` into `jellyfin-plugin-filmaffinity_<version>.zip` and computes its MD5 checksum.
   4. Creates the Codeberg Release and uploads the `.zip` asset.
-  5. Prepends the new version entry to `manifest.json` on `main` and pushes it.
+  5. Prepends the new version entry to `manifest.json` on a `chore/manifest-<tag>` branch and opens a Pull Request targeting `main`.
 - **URL formats on Codeberg**:
   - Raw files: `https://codeberg.org/pport/jellyfin-plugin-filmaffinity/raw/branch/main/<path>`
   - Release assets: `https://codeberg.org/pport/jellyfin-plugin-filmaffinity/releases/download/<tag>/<zip_name>`

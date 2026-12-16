@@ -7,18 +7,22 @@ on:
 
 jobs:
   release:
-    runs-on: codeberg-small
+    runs-on: docker
+    container:
+      image: mcr.microsoft.com/dotnet/sdk:10.0
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Setup .NET 10
+        env:
+          FORGEJO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          curl -sSL https://dot.net/v1/dotnet-install.sh -o /tmp/dotnet-install.sh
-          bash /tmp/dotnet-install.sh --channel 10.0 --install-dir "$HOME/.dotnet"
-          echo "$HOME/.dotnet" >> "$GITHUB_PATH"
+          git clone "https://x-access-token:${FORGEJO_TOKEN}@${GITHUB_SERVER_URL#https://}/${GITHUB_REPOSITORY}.git" .
+          git checkout --detach "${GITHUB_SHA}"
+
+      - name: Install release tools
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends python3 zip
+          rm -rf /var/lib/apt/lists/*
 
       - name: Determine Version
         id: version
@@ -65,10 +69,11 @@ jobs:
         run: |
           RELEASE_PAYLOAD=$(python3 -c '
           import json, os
+          tag = os.environ["TAG"]
           print(json.dumps({
-              "tag_name": os.environ["TAG"],
-              "name": f"FilmAffinity Ratings {os.environ[\"TAG\"]}",
-              "body": f"Release {os.environ[\"TAG\"]}",
+              "tag_name": tag,
+              "name": f"FilmAffinity Ratings {tag}",
+              "body": f"Release {tag}",
               "draft": False,
               "prerelease": False,
           }))
@@ -88,8 +93,10 @@ jobs:
             "${API_URL}/repos/${REPO}/releases/${RELEASE_ID}/assets?name=${ZIP_NAME}" \
             > /dev/null
 
-      - name: Update manifest.json on main
+      - name: Open PR to update manifest.json
         env:
+          FORGEJO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          API_URL: ${{ github.api_url }}
           VERSION: ${{ steps.version.outputs.version }}
           TAG: ${{ steps.version.outputs.tag }}
           ZIP_NAME: ${{ steps.package.outputs.zip_name }}
@@ -98,7 +105,8 @@ jobs:
           REPO: ${{ github.repository }}
           SERVER_URL: ${{ github.server_url }}
         run: |
-          git checkout main
+          BRANCH="chore/manifest-${TAG}"
+          git checkout -B "${BRANCH}" origin/main
           python3 - <<'PY'
           import json, os
 
@@ -126,4 +134,25 @@ jobs:
           git config user.email "forgejo-actions[bot]@noreply.codeberg.org"
           git add manifest.json
           git commit -m "chore(release): update manifest.json for ${TAG}"
-          git push origin main
+          git push -f origin "${BRANCH}"
+
+          PR_PAYLOAD=$(BRANCH="${BRANCH}" python3 -c '
+          import json, os
+          tag = os.environ["TAG"]
+          print(json.dumps({
+              "title": f"chore(release): update manifest.json for {tag}",
+              "head": os.environ["BRANCH"],
+              "base": "main",
+              "body": f"Automated `manifest.json` update for release `{tag}`.",
+          }))
+          ')
+          HTTP_CODE=$(curl -sS -o /tmp/pr_resp.json -w "%{http_code}" \
+            -X POST \
+            -H "Authorization: token ${FORGEJO_TOKEN}" \
+            -H "Content-Type: application/json" \
+            -d "${PR_PAYLOAD}" \
+            "${API_URL}/repos/${REPO}/pulls")
+          if [ "${HTTP_CODE}" != "201" ] && [ "${HTTP_CODE}" != "409" ]; then
+            cat /tmp/pr_resp.json >&2
+            exit 1
+          fi
