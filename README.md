@@ -64,7 +64,7 @@ docker run --rm -v "$PWD:/src" -w /src mcr.microsoft.com/dotnet/sdk:10.0 \
 
 ## Releasing
 
-Push a version tag (e.g. `git tag v1.0.0 && git push origin v1.0.0`). GitHub Actions (`.github/workflows/release.yml`) will build the `net10.0` plugin, package the `.zip`, compute its MD5 checksum, create the GitHub Release, and open a Pull Request to update `manifest.json` on `main`.
+Push a version tag (e.g. `git tag v1.0.0 && git push origin v1.0.0`). GitHub Actions (`.github/workflows/release.yml`) will build the `net10.0` plugin, package the `.zip`, compute its MD5 checksum, generate the release changelog, create the GitHub Release, and open a Pull Request to update `manifest.json` on `main`.
 
 ## License
 
