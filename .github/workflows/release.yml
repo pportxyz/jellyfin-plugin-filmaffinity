@@ -1,0 +1,154 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Determine Version
+        id: version
+        run: |
+          if [[ ! "${GITHUB_REF_NAME}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]; then
+            echo "Invalid release tag format: ${GITHUB_REF_NAME} (expected vX.Y.Z or vX.Y.Z.W)" >&2
+            exit 1
+          fi
+          RAW_TAG="${GITHUB_REF_NAME#v}"
+          # Normalize to 4-part assembly version (e.g. 1.0.0 -> 1.0.0.0)
+          IFS='.' read -ra PARTS <<< "$RAW_TAG"
+          while [ ${#PARTS[@]} -lt 4 ]; do PARTS+=("0"); done
+          VERSION="${PARTS[0]}.${PARTS[1]}.${PARTS[2]}.${PARTS[3]}"
+          echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+
+      - name: Build & Test
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          dotnet build Jellyfin.Plugin.FilmAffinity.slnx \
+            --configuration Release \
+            -p:Version="${VERSION}" \
+            -p:AssemblyVersion="${VERSION}" \
+            -p:FileVersion="${VERSION}"
+          dotnet test Jellyfin.Plugin.FilmAffinity.slnx --configuration Release --no-build
+
+      - name: Package Plugin ZIP
+        id: package
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          ZIP_NAME="jellyfin-plugin-filmaffinity_${VERSION}.zip"
+          STAGE_DIR="dist/stage"
+          mkdir -p "${STAGE_DIR}"
+          cp "Jellyfin.Plugin.FilmAffinity/bin/Release/net10.0/Jellyfin.Plugin.FilmAffinity.dll" "${STAGE_DIR}/"
+          (cd "${STAGE_DIR}" && zip -r "../${ZIP_NAME}" .)
+          CHECKSUM=$(md5sum "dist/${ZIP_NAME}" | awk '{print $1}')
+          TIMESTAMP=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+          echo "zip_name=${ZIP_NAME}" >> "$GITHUB_OUTPUT"
+          echo "checksum=${CHECKSUM}" >> "$GITHUB_OUTPUT"
+          echo "timestamp=${TIMESTAMP}" >> "$GITHUB_OUTPUT"
+
+      - name: Generate Changelog
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          python3 .github/scripts/generate_changelog.py \
+            --tag "${TAG}" \
+            --output /tmp/release-changelog.md
+          cat /tmp/release-changelog.md
+
+      - name: Create GitHub Release & Upload Asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.version.outputs.tag }}
+          ZIP_NAME: ${{ steps.package.outputs.zip_name }}
+        run: |
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release upload "${TAG}" "dist/${ZIP_NAME}" --clobber
+            gh release edit "${TAG}" \
+              --title "FilmAffinity Ratings ${TAG}" \
+              --notes-file /tmp/release-changelog.md
+          else
+            gh release create "${TAG}" "dist/${ZIP_NAME}" \
+              --title "FilmAffinity Ratings ${TAG}" \
+              --notes-file /tmp/release-changelog.md
+          fi
+
+      - name: Open PR to update manifest.json
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.version.outputs.version }}
+          TAG: ${{ steps.version.outputs.tag }}
+          ZIP_NAME: ${{ steps.package.outputs.zip_name }}
+          CHECKSUM: ${{ steps.package.outputs.checksum }}
+          TIMESTAMP: ${{ steps.package.outputs.timestamp }}
+          REPO: ${{ github.repository }}
+          SERVER_URL: ${{ github.server_url }}
+        run: |
+          BRANCH="chore/manifest-${TAG}"
+          git checkout -B "${BRANCH}" origin/main
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+
+          tag = os.environ["TAG"]
+          changelog = Path("/tmp/release-changelog.md").read_text(encoding="utf-8").strip()
+
+          with open("manifest.json", "r", encoding="utf-8") as f:
+              manifest = json.load(f)
+
+          entry = {
+              "version": os.environ["VERSION"],
+              "changelog": changelog or f"Release {tag}",
+              "targetAbi": "12.0.0.0",
+              "sourceUrl": f"{os.environ['SERVER_URL']}/{os.environ['REPO']}/releases/download/{tag}/{os.environ['ZIP_NAME']}",
+              "checksum": os.environ["CHECKSUM"],
+              "timestamp": os.environ["TIMESTAMP"],
+          }
+
+          versions = [v for v in manifest[0].get("versions", []) if v.get("version") != entry["version"]]
+          versions.insert(0, entry)
+          manifest[0]["versions"] = versions
+
+          with open("manifest.json", "w", encoding="utf-8") as f:
+              json.dump(manifest, f, indent=2)
+              f.write("\n")
+
+          body = f"Automated `manifest.json` update for release `{tag}`."
+          if changelog:
+              body = f"{body}\n\n{changelog}"
+          Path("/tmp/pr-body.md").write_text(body + "\n", encoding="utf-8")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add manifest.json
+          git commit -m "chore(release): update manifest.json for ${TAG}"
+          git push -f origin "${BRANCH}"
+
+          EXISTING_PR=$(gh pr list --head "${BRANCH}" --state open --json number --jq '.[0].number // empty')
+          if [ -z "${EXISTING_PR}" ]; then
+            gh pr create \
+              --base main \
+              --head "${BRANCH}" \
+              --title "chore(release): update manifest.json for ${TAG}" \
+              --body-file /tmp/pr-body.md
+          else
+            gh pr edit "${EXISTING_PR}" --body-file /tmp/pr-body.md
+          fi
