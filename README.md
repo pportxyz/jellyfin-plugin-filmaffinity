@@ -28,7 +28,7 @@ A Jellyfin **12** (`.NET 10`) metadata plugin that fetches **FilmAffinity** scor
    - **Repository Name**: `FilmAffinity Ratings`
    - **Repository URL**:
      ```
-     https://codeberg.org/pport/jellyfin-plugin-filmaffinity/raw/branch/main/manifest.json
+     https://raw.githubusercontent.com/pportxyz/jellyfin-plugin-filmaffinity/main/manifest.json
      ```
 3. Open **Dashboard → Plugins → Catalog**, install **FilmAffinity Ratings**, and restart Jellyfin.
 4. Configure your **Score Endpoint URL** under **Dashboard → Plugins → FilmAffinity Ratings**.
@@ -64,7 +64,7 @@ docker run --rm -v "$PWD:/src" -w /src mcr.microsoft.com/dotnet/sdk:10.0 \
 
 ## Releasing
 
-Push a version tag (e.g. `git tag v1.0.0 && git push origin v1.0.0`). Codeberg Actions (`.forgejo/workflows/release.yml`) will build the `net10.0` plugin, package the `.zip`, compute its MD5 checksum, create the Codeberg Release, and update `manifest.json` on `main`.
+Push a version tag (e.g. `git tag v1.0.0 && git push origin v1.0.0`). GitHub Actions (`.github/workflows/release.yml`) will build the `net10.0` plugin, package the `.zip`, compute its MD5 checksum, create the GitHub Release, and open a Pull Request to update `manifest.json` on `main`.
 
 ## License
 

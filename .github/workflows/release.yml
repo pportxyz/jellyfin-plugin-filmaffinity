@@ -5,24 +5,23 @@ on:
     tags:
       - 'v*'
 
+permissions:
+  contents: write
+  pull-requests: write
+
 jobs:
   release:
-    runs-on: docker
-    container:
-      image: mcr.microsoft.com/dotnet/sdk:10.0
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        env:
-          FORGEJO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          git clone "https://x-access-token:${FORGEJO_TOKEN}@${GITHUB_SERVER_URL#https://}/${GITHUB_REPOSITORY}.git" .
-          git checkout --detach "${GITHUB_SHA}"
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
 
-      - name: Install release tools
-        run: |
-          apt-get update
-          apt-get install -y --no-install-recommends python3 zip
-          rm -rf /var/lib/apt/lists/*
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
 
       - name: Determine Version
         id: version
@@ -63,51 +62,27 @@ jobs:
         env:
           TAG: ${{ steps.version.outputs.tag }}
         run: |
-          python3 .forgejo/scripts/generate_changelog.py \
+          python3 .github/scripts/generate_changelog.py \
             --tag "${TAG}" \
             --output /tmp/release-changelog.md
           cat /tmp/release-changelog.md
 
-      - name: Create Codeberg Release & Upload Asset
+      - name: Create GitHub Release & Upload Asset
         env:
-          FORGEJO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          API_URL: ${{ github.api_url }}
-          REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ steps.version.outputs.tag }}
           ZIP_NAME: ${{ steps.package.outputs.zip_name }}
         run: |
-          RELEASE_PAYLOAD=$(python3 -c '
-          import json, os
-          from pathlib import Path
-          tag = os.environ["TAG"]
-          changelog = Path("/tmp/release-changelog.md").read_text(encoding="utf-8").strip()
-          print(json.dumps({
-              "tag_name": tag,
-              "name": f"FilmAffinity Ratings {tag}",
-              "body": changelog or f"Release {tag}",
-              "draft": False,
-              "prerelease": False,
-          }))
-          ')
-          RELEASE_ID=$(curl -fsSL \
-            -X POST \
-            -H "Authorization: token ${FORGEJO_TOKEN}" \
-            -H "Content-Type: application/json" \
-            -d "${RELEASE_PAYLOAD}" \
-            "${API_URL}/repos/${REPO}/releases" \
-            | python3 -c 'import json, sys; print(json.load(sys.stdin)["id"])')
-
-          curl -fsSL \
-            -X POST \
-            -H "Authorization: token ${FORGEJO_TOKEN}" \
-            -F "attachment=@dist/${ZIP_NAME}" \
-            "${API_URL}/repos/${REPO}/releases/${RELEASE_ID}/assets?name=${ZIP_NAME}" \
-            > /dev/null
+          if [ ! -s /tmp/release-changelog.md ]; then
+            echo "Release ${TAG}" > /tmp/release-changelog.md
+          fi
+          gh release create "${TAG}" "dist/${ZIP_NAME}" \
+            --title "FilmAffinity Ratings ${TAG}" \
+            --notes-file /tmp/release-changelog.md
 
       - name: Open PR to update manifest.json
         env:
-          FORGEJO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          API_URL: ${{ github.api_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ steps.version.outputs.version }}
           TAG: ${{ steps.version.outputs.tag }}
           ZIP_NAME: ${{ steps.package.outputs.zip_name }}
@@ -144,34 +119,30 @@ jobs:
               json.dump(manifest, f, indent=2)
               f.write("\n")
           PY
-          git config user.name "forgejo-actions[bot]"
-          git config user.email "forgejo-actions[bot]@noreply.codeberg.org"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add manifest.json
           git commit -m "chore(release): update manifest.json for ${TAG}"
           git push -f origin "${BRANCH}"
 
-          PR_PAYLOAD=$(BRANCH="${BRANCH}" python3 -c '
-          import json, os
+          python3 - <<'PY'
+          import os
           from pathlib import Path
           tag = os.environ["TAG"]
           changelog = Path("/tmp/release-changelog.md").read_text(encoding="utf-8").strip()
           body = f"Automated `manifest.json` update for release `{tag}`."
           if changelog:
               body = f"{body}\n\n{changelog}"
-          print(json.dumps({
-              "title": f"chore(release): update manifest.json for {tag}",
-              "head": os.environ["BRANCH"],
-              "base": "main",
-              "body": body,
-          }))
-          ')
-          HTTP_CODE=$(curl -sS -o /tmp/pr_resp.json -w "%{http_code}" \
-            -X POST \
-            -H "Authorization: token ${FORGEJO_TOKEN}" \
-            -H "Content-Type: application/json" \
-            -d "${PR_PAYLOAD}" \
-            "${API_URL}/repos/${REPO}/pulls")
-          if [ "${HTTP_CODE}" != "201" ] && [ "${HTTP_CODE}" != "409" ]; then
-            cat /tmp/pr_resp.json >&2
-            exit 1
+          Path("/tmp/pr-body.md").write_text(body + "\n", encoding="utf-8")
+          PY
+
+          EXISTING_PR=$(gh pr list --head "${BRANCH}" --state open --json number --jq '.[0].number // empty')
+          if [ -z "${EXISTING_PR}" ]; then
+            gh pr create \
+              --base main \
+              --head "${BRANCH}" \
+              --title "chore(release): update manifest.json for ${TAG}" \
+              --body-file /tmp/pr-body.md
+          else
+            gh pr edit "${EXISTING_PR}" --body-file /tmp/pr-body.md
           fi
